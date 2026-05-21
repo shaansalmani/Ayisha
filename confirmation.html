@@ -1,0 +1,36 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Confirmed | LUMIERE Beauty</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="confirmation">
+    <div id="chrome"></div>
+    <main class="page confirm-page">
+      <div class="hero-particles" data-particles></div>
+      <section class="container confirm-card scroll-reveal">
+        <svg class="check-anim" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="54"></circle>
+          <path d="M35 62L52 78L85 45"></path>
+        </svg>
+        <h1 class="section-title">Order Placed Successfully!</h1>
+        <p class="section-subtitle">We've received your order on WhatsApp. Our team will confirm it shortly.</p>
+        <div class="cart-summary" id="confirmationSummary"></div>
+        <div class="btn-row center-tools">
+          <a class="btn btn-primary shimmer magnetic" href="shop.html">Continue Shopping</a>
+          <button class="btn btn-secondary magnetic" id="trackOnWhatsapp">Track on WhatsApp</button>
+        </div>
+      </section>
+    </main>
+    <div id="global-modals"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
+

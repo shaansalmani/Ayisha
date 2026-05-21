@@ -1,0 +1,167 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LUMIERE Beauty | Premium Cosmetics</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="home">
+    <div id="chrome"></div>
+
+    <main class="page">
+      <section class="hero" data-parallax-root>
+        <div class="hero-blob" data-parallax-layer="3"></div>
+        <div class="hero-particles" data-particles></div>
+        <div class="container hero-grid">
+          <div class="hero-copy" data-parallax-layer="1">
+            <p class="eyebrow">New Collection 2024</p>
+            <h1 class="text-reveal" data-reveal-text>
+              <span class="line">Reveal Your</span>
+              <span class="line gold">Natural</span>
+              <span class="line">Radiance.</span>
+            </h1>
+            <p class="hero-sub">
+              Luxury formulas crafted with botanicals and modern skin science. Elevate your ritual with luminous essentials made to
+              perform beautifully every day.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn-primary shimmer magnetic" href="shop.html">Explore Collection</a>
+              <a class="btn btn-secondary magnetic" href="about.html">Our Story</a>
+            </div>
+            <div class="stats-row scroll-reveal">
+              <div class="stat">
+                <div class="stat-value" data-target="500">0</div>
+                <div class="stat-label">Products</div>
+              </div>
+              <div class="stat">
+                <div class="stat-value" data-target="50000">0</div>
+                <div class="stat-label">Customers</div>
+              </div>
+              <div class="stat">
+                <div class="stat-value" data-target="100">0</div>
+                <div class="stat-label">Natural</div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-visual" data-parallax-layer="10">
+            <div class="showcase-circle">
+              <img src="https://picsum.photos/seed/lumiere-hero/700/900" alt="Luxury cosmetic product" />
+            </div>
+            <div class="floating-card card-1">⭐ 4.9 Rating</div>
+            <div class="floating-card card-2">✓ Cruelty Free</div>
+            <div class="floating-card card-3">🌿 100% Natural</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="marquee-strip">
+        <div class="marquee-row left">
+          <span>LUXURY COSMETICS ✦</span><span>CRUELTY FREE ✦</span><span>NATURAL INGREDIENTS ✦</span><span>SKIN CARE ✦</span
+          ><span>MAKE UP ✦</span><span>FRAGRANCES ✦</span><span>LUXURY COSMETICS ✦</span><span>CRUELTY FREE ✦</span>
+        </div>
+        <div class="marquee-row right">
+          <span>RADIANCE ✦</span><span>SERUMS ✦</span><span>GLOW RITUAL ✦</span><span>BOTANICALS ✦</span><span>BODY CARE ✦</span
+          ><span>GIFT SETS ✦</span><span>RADIANCE ✦</span><span>SERUMS ✦</span>
+        </div>
+      </section>
+
+      <section class="section scroll-reveal">
+        <div class="container">
+          <h2 class="section-title">Shop By Category</h2>
+          <p class="section-subtitle">Curated essentials for every beauty mood and routine.</p>
+          <div class="category-grid" id="homeCategories"></div>
+        </div>
+      </section>
+
+      <section class="section scroll-reveal">
+        <div class="container">
+          <div class="products-head">
+            <h2>Bestsellers</h2>
+            <a href="shop.html">View All →</a>
+          </div>
+          <div class="product-grid" id="featuredProducts"></div>
+        </div>
+      </section>
+
+      <section class="section section-dark scroll-reveal">
+        <div class="container">
+          <div class="products-head">
+            <h2>New Arrivals</h2>
+            <a href="shop.html?sort=newest">View All →</a>
+          </div>
+          <div class="product-grid" id="newArrivalProducts"></div>
+        </div>
+      </section>
+
+      <section class="section scroll-reveal">
+        <div class="container">
+          <div class="ritual-banner">
+            <span class="glow-word">GLOW</span>
+            <div class="ritual-content">
+              <p class="eyebrow">Daily Beauty Ritual</p>
+              <h3>Your Daily Skincare Ritual</h3>
+              <div class="steps">
+                <article class="step">
+                  <div class="step-num">01</div>
+                  <h4>Prep</h4>
+                  <p>Cleanse and refresh with calming botanical water.</p>
+                </article>
+                <article class="step">
+                  <div class="step-num">02</div>
+                  <h4>Nourish</h4>
+                  <p>Layer active serums rich in vitamins and peptides.</p>
+                </article>
+                <article class="step">
+                  <div class="step-num">03</div>
+                  <h4>Seal</h4>
+                  <p>Lock hydration and glow with luminous moisturizer.</p>
+                </article>
+              </div>
+              <div class="top-gap-sm">
+                <a class="btn btn-primary shimmer magnetic" href="shop.html?category=Skincare">Start Ritual</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-dark scroll-reveal">
+        <div class="container">
+          <h2 class="section-title">Powered by Nature</h2>
+          <p class="section-subtitle">Concentrated ingredients selected for visible results and gentle care.</p>
+          <div class="ingredient-grid" id="ingredientGrid"></div>
+        </div>
+      </section>
+
+      <section class="section scroll-reveal">
+        <div class="container">
+          <h2 class="section-title">What Our Customers Say</h2>
+          <div class="testimonial-wrap">
+            <div class="testimonial-track" id="testimonialTrack"></div>
+            <div class="slider-dots" id="testimonialDots"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section scroll-reveal">
+        <div class="container">
+          <h2 class="section-title">The LUMIERE Look</h2>
+          <div class="lookbook-grid" id="lookBookGrid"></div>
+          <div class="center-tools top-gap-sm">
+            <a class="btn btn-secondary magnetic" href="https://instagram.com" target="_blank" rel="noopener">Follow @lumierebeauty</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="global-modals"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
+

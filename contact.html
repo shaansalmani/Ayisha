@@ -1,0 +1,92 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact | LUMIERE Beauty</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="contact">
+    <div id="chrome"></div>
+    <main class="page">
+      <section class="section">
+        <div class="container contact-layout">
+          <div class="scroll-reveal">
+            <h1 class="section-title align-left">Get in Touch</h1>
+            <p class="section-subtitle align-left">We'd love to hear from you.</p>
+            <div class="contact-grid">
+              <article class="contact-card tilt-card">
+                <h3>📍 Address</h3>
+                <p>14 Luminous Avenue, Bandra West, Mumbai, India</p>
+              </article>
+              <article class="contact-card tilt-card">
+                <h3>📱 Phone + WhatsApp</h3>
+                <p>+91 98765 43210</p>
+                <a class="wa-btn" href="https://wa.me/919876543210" target="_blank" rel="noopener">WhatsApp Us</a>
+              </article>
+              <article class="contact-card tilt-card">
+                <h3>📧 Email</h3>
+                <p>hello@lumierebeauty.in</p>
+              </article>
+            </div>
+            <div class="social-row">
+              <a href="#" aria-label="Instagram">IG</a>
+              <a href="#" aria-label="Facebook">FB</a>
+              <a href="#" aria-label="YouTube">YT</a>
+              <a href="#" aria-label="Pinterest">PT</a>
+            </div>
+            <div class="map-box">Map Placeholder</div>
+            <div class="top-gap-sm">
+              <a class="btn btn-secondary magnetic" href="https://maps.google.com" target="_blank" rel="noopener">View on Google Maps</a>
+            </div>
+          </div>
+
+          <div class="auth-card scroll-reveal">
+            <h2 class="section-title align-left">Send Us a Message</h2>
+            <form class="form-grid" id="contactForm">
+              <div class="field">
+                <input type="text" id="contactName" placeholder=" " required />
+                <label for="contactName">Full Name</label>
+              </div>
+              <div class="field">
+                <input type="email" id="contactEmail" placeholder=" " required />
+                <label for="contactEmail">Email</label>
+              </div>
+              <div class="field">
+                <input type="tel" id="contactPhone" placeholder=" " required />
+                <label for="contactPhone">Phone</label>
+              </div>
+              <div class="field">
+                <select id="contactSubject" required>
+                  <option value="" selected disabled></option>
+                  <option value="General Inquiry">General Inquiry</option>
+                  <option value="Order Support">Order Support</option>
+                  <option value="Partnership">Partnership</option>
+                </select>
+                <label for="contactSubject">Subject</label>
+              </div>
+              <div class="field">
+                <textarea id="contactMessage" placeholder=" " required></textarea>
+                <label for="contactMessage">Message</label>
+              </div>
+              <button class="btn btn-primary shimmer magnetic" type="submit">Send Message ✦</button>
+              <a class="pill" href="https://wa.me/919876543210" target="_blank" rel="noopener">Or order directly on WhatsApp</a>
+            </form>
+            <div id="contactSuccess" class="hidden-form">
+              <h3>✓ Message Sent</h3>
+              <p>Our team will get back to you shortly.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="global-modals"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
+

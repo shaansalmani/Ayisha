@@ -1,0 +1,48 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Detail | LUMIERE Beauty</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="product">
+    <div id="chrome"></div>
+    <main class="page">
+      <section class="section">
+        <div class="container">
+          <div class="product-detail scroll-reveal" id="productDetail"></div>
+        </div>
+      </section>
+
+      <section class="section section-dark scroll-reveal" id="reviewsSection">
+        <div class="container">
+          <h2 class="section-title">Customer Reviews</h2>
+          <div id="reviewSummary"></div>
+          <div id="reviewList"></div>
+          <div class="load-more-wrap">
+            <button class="btn btn-secondary magnetic" id="loadMoreReviews">Load More Reviews</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section scroll-reveal">
+        <div class="container">
+          <div class="products-head">
+            <h2>You May Also Like</h2>
+            <a href="shop.html">View All →</a>
+          </div>
+          <div class="product-grid" id="relatedProducts"></div>
+        </div>
+      </section>
+    </main>
+    <div id="global-modals"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
+

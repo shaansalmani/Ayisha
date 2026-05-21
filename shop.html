@@ -1,0 +1,98 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shop | LUMIERE Beauty</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="shop">
+    <div id="chrome"></div>
+    <main class="page">
+      <section class="section">
+        <div class="container">
+          <div class="page-hero scroll-reveal">
+            <div>
+              <h1>The Collection</h1>
+              <p class="breadcrumb">Home &gt; Shop</p>
+              <p id="shopCountLabel">Showing 0 products</p>
+            </div>
+          </div>
+
+          <div class="shop-layout">
+            <aside class="filters scroll-reveal">
+              <div class="filter-group">
+                <h3>Search</h3>
+                <label class="search-field">
+                  <span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+                  <input id="shopSearch" type="text" placeholder="Search products" />
+                </label>
+              </div>
+
+              <div class="filter-group">
+                <h3>Categories</h3>
+                <div class="check-list" id="categoryChecks"></div>
+              </div>
+
+              <div class="filter-group">
+                <h3>Price Range</h3>
+                <input id="priceMin" type="range" min="299" max="2999" step="50" value="299" />
+                <input id="priceMax" type="range" min="299" max="2999" step="50" value="2999" />
+                <p class="price-values" id="priceRangeLabel">₹299 — ₹2999</p>
+              </div>
+
+              <div class="filter-group">
+                <h3>Rating</h3>
+                <div class="rating-list">
+                  <label class="rating-item"><input type="radio" name="rating" value="0" checked /> All Ratings</label>
+                  <label class="rating-item"><input type="radio" name="rating" value="5" /> 5★</label>
+                  <label class="rating-item"><input type="radio" name="rating" value="4" /> 4★ +</label>
+                  <label class="rating-item"><input type="radio" name="rating" value="3" /> 3★ +</label>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <h3>Skin Type</h3>
+                <div class="skin-pills" id="skinTypePills"></div>
+              </div>
+
+              <div class="filter-group">
+                <h3>Sort By</h3>
+                <select id="shopSort" class="selector-btn">
+                  <option value="featured">Featured</option>
+                  <option value="priceAsc">Price Low-High</option>
+                  <option value="priceDesc">Price High-Low</option>
+                  <option value="newest">Newest</option>
+                  <option value="rating">Best Rating</option>
+                  <option value="reviews">Most Reviews</option>
+                </select>
+              </div>
+            </aside>
+
+            <div class="scroll-reveal">
+              <div class="shop-controls">
+                <div class="active-filters" id="activeFilterPills"></div>
+                <div class="view-toggle">
+                  <button id="gridViewBtn" class="active" aria-label="Grid view"><i class="fa-solid fa-border-all" aria-hidden="true"></i></button>
+                  <button id="listViewBtn" aria-label="List view"><i class="fa-solid fa-list" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <div class="product-grid" id="shopProducts"></div>
+              <div class="load-more-wrap">
+                <button class="btn btn-primary shimmer magnetic" id="loadMoreShop">Load More</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="global-modals"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
+

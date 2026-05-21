@@ -1,0 +1,83 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | LUMIERE Beauty</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="auth">
+    <div id="chrome"></div>
+    <main class="page">
+      <section class="section">
+        <div class="container auth-layout scroll-reveal">
+          <aside class="auth-left">
+            <h2>✦ LUMIERE</h2>
+            <p>Glow with confidence</p>
+            <ul class="auth-benefits">
+              <li>✦ Exclusive Member Offers</li>
+              <li>✦ Order Tracking</li>
+              <li>✦ Wishlist &amp; Rewards</li>
+            </ul>
+            <span class="bg-word">LUMIERE</span>
+          </aside>
+          <section class="auth-card">
+            <div class="tab-switch">
+              <button class="active" data-auth-tab="login">Login</button>
+              <button data-auth-tab="signup">Signup</button>
+            </div>
+            <form id="loginForm" class="form-grid">
+              <div class="field">
+                <input type="email" id="loginEmail" placeholder=" " required />
+                <label for="loginEmail">Email</label>
+              </div>
+              <div class="field">
+                <input type="password" id="loginPassword" placeholder=" " required />
+                <label for="loginPassword">Password</label>
+              </div>
+              <a class="form-note" href="#">Forgot Password?</a>
+              <button class="btn btn-primary shimmer magnetic" type="submit">Login</button>
+            </form>
+
+            <form id="signupForm" class="form-grid hidden-form">
+              <div class="field">
+                <input type="text" id="signupName" placeholder=" " required />
+                <label for="signupName">Full Name</label>
+              </div>
+              <div class="field">
+                <input type="email" id="signupEmail" placeholder=" " required />
+                <label for="signupEmail">Email</label>
+              </div>
+              <div class="field">
+                <input type="tel" id="signupPhone" placeholder=" " required />
+                <label for="signupPhone">Phone (+91)</label>
+              </div>
+              <div class="field">
+                <input type="password" id="signupPassword" placeholder=" " required />
+                <label for="signupPassword">Password</label>
+              </div>
+              <div class="field">
+                <input type="password" id="signupConfirmPassword" placeholder=" " required />
+                <label for="signupConfirmPassword">Confirm Password</label>
+              </div>
+              <div class="field">
+                <textarea id="signupAddress" placeholder=" " required></textarea>
+                <label for="signupAddress">Delivery Address</label>
+              </div>
+              <div class="skin-pills" id="signupSkinType"></div>
+              <button class="btn btn-primary shimmer magnetic" type="submit">Create Account</button>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+    <div id="global-modals"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
+
