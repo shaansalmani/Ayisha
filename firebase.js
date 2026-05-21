@@ -33,7 +33,6 @@
   function normalizeProvider(user) {
     const providerId = user?.providerData?.[0]?.providerId || "";
     if (providerId === "google.com") return "google";
-    if (providerId === "phone") return "phone";
     if (!providerId) return "unknown";
     return providerId.replace(".com", "");
   }
@@ -57,7 +56,6 @@
       uid: user.uid,
       name: user.displayName || "",
       email: user.email || "",
-      phoneNumber: user.phoneNumber || "",
       profilePhoto: user.photoURL || "",
       provider,
     };
@@ -83,8 +81,6 @@
               uid: data.uid || doc.id,
               name: data.name || "",
               email: data.email || "",
-              phoneNumber: data.phoneNumber || "",
-              phone: data.phoneNumber || "",
               profilePhoto: data.profilePhoto || "",
               provider: data.provider || "unknown",
               createdAt: toISODate(data.createdAt),
@@ -102,8 +98,6 @@
     auth,
     db,
     signInWithGooglePopup: () => auth.signInWithPopup(googleProvider),
-    signInWithPhoneNumber: (phoneNumber, verifier) => auth.signInWithPhoneNumber(phoneNumber, verifier),
-    createRecaptchaVerifier: (containerId, parameters = {}) => new firebase.auth.RecaptchaVerifier(containerId, parameters),
     signOut: () => auth.signOut(),
     onAuthStateChanged: (callback) => auth.onAuthStateChanged(callback),
     getCurrentUser: () => auth.currentUser,

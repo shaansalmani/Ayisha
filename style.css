@@ -2298,81 +2298,6 @@ body.announcement-hidden main {
   opacity: 0.8;
 }
 
-.phone-auth-btn {
-  margin-top: 10px;
-}
-
-.phone-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid rgba(201, 168, 76, 0.45);
-  background: rgba(201, 168, 76, 0.14);
-  color: var(--gold-light);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 11px;
-}
-
-.phone-auth-panel {
-  margin-top: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.02);
-  padding: 14px;
-}
-
-.phone-input-row {
-  display: grid;
-  grid-template-columns: 108px 1fr;
-  gap: 10px;
-}
-
-.country-code-field select {
-  padding-right: 28px;
-}
-
-.phone-otp-action {
-  min-height: 48px;
-}
-
-.otp-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.otp-link-btn {
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-full);
-  padding: 8px 12px;
-  color: var(--gold-light);
-  font-size: 12px;
-  transition: var(--transition-fast);
-}
-
-.otp-link-btn:hover:not(:disabled) {
-  background: var(--gold-dim);
-}
-
-.otp-link-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.otp-status {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.phone-recaptcha {
-  min-height: 2px;
-}
-
 .auth-google-note {
   text-align: center;
   margin-top: 10px;
@@ -2957,10 +2882,6 @@ body.announcement-hidden main {
     padding: 10px 14px;
     font-size: 14px;
   }
-
-  .phone-input-row {
-    grid-template-columns: 96px 1fr;
-  }
 }
 
 @media (max-width: 320px) {
@@ -2991,15 +2912,6 @@ body.announcement-hidden main {
     gap: 8px;
     font-size: 13px;
     padding: 10px 12px;
-  }
-
-  .phone-auth-panel {
-    padding: 12px;
-  }
-
-  .phone-input-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
   }
 
   .google-icon {
