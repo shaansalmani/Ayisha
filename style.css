@@ -2203,6 +2203,187 @@ body.announcement-hidden main {
   color: var(--text-muted);
 }
 
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.google-auth-btn {
+  width: 100%;
+  max-width: 100%;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--border-gold);
+  background: #0a0a0a;
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+  text-align: center;
+  white-space: normal;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.google-auth-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(201, 168, 76, 0.55);
+  box-shadow: 0 0 18px rgba(201, 168, 76, 0.16);
+  background: #121212;
+}
+
+.google-auth-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.25);
+}
+
+.google-auth-btn:disabled {
+  opacity: 0.78;
+  cursor: wait;
+}
+
+.google-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.google-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.google-auth-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--gold-light);
+  border-radius: 50%;
+  display: none;
+  animation: authSpin 0.9s linear infinite;
+}
+
+.google-auth-btn.loading .google-auth-spinner {
+  display: inline-block;
+}
+
+.google-auth-btn.loading .google-icon {
+  opacity: 0.8;
+}
+
+.phone-auth-btn {
+  margin-top: 10px;
+}
+
+.phone-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  background: rgba(201, 168, 76, 0.14);
+  color: var(--gold-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.phone-auth-panel {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 14px;
+}
+
+.phone-input-row {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 10px;
+}
+
+.country-code-field select {
+  padding-right: 28px;
+}
+
+.phone-otp-action {
+  min-height: 48px;
+}
+
+.otp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.otp-link-btn {
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-full);
+  padding: 8px 12px;
+  color: var(--gold-light);
+  font-size: 12px;
+  transition: var(--transition-fast);
+}
+
+.otp-link-btn:hover:not(:disabled) {
+  background: var(--gold-dim);
+}
+
+.otp-link-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.otp-status {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.phone-recaptcha {
+  min-height: 2px;
+}
+
+.auth-google-note {
+  text-align: center;
+  margin-top: 10px;
+}
+
+@keyframes authSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .story-block {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2766,6 +2947,20 @@ body.announcement-hidden main {
   .load-more-wrap .btn {
     min-height: 44px;
   }
+
+  .auth-card {
+    padding: 24px 18px;
+  }
+
+  .google-auth-btn {
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .phone-input-row {
+    grid-template-columns: 96px 1fr;
+  }
 }
 
 @media (max-width: 320px) {
@@ -2790,6 +2985,31 @@ body.announcement-hidden main {
 
   .shop-controls {
     gap: 8px;
+  }
+
+  .google-auth-btn {
+    gap: 8px;
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .phone-auth-panel {
+    padding: 12px;
+  }
+
+  .phone-input-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .google-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .google-icon svg {
+    width: 16px;
+    height: 16px;
   }
 }
 

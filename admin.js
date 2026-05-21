@@ -19,6 +19,9 @@
     deletingProduct: null,
     orderFilter: "All",
     orderSearch: "",
+    firebaseUsers: [],
+    usersUnsubscribe: null,
+    usersSyncErrorShown: false,
   };
 
   const authScreen = document.getElementById("adminAuthScreen");
@@ -48,7 +51,7 @@
   }
 
   function money(value) {
-    return `₹${Math.round(value).toLocaleString("en-IN")}`;
+    return `\u20B9${Math.round(value).toLocaleString("en-IN")}`;
   }
 
   function uid(prefix) {
@@ -90,6 +93,49 @@
     return getJSON(KEYS.customers, []);
   }
 
+  function getFirebaseBridge() {
+    return window.AppFirebase || null;
+  }
+
+  function isAdminAuthed() {
+    return sessionStorage.getItem("adminAuth") === "true";
+  }
+
+  function startUsersRealtimeSync() {
+    const bridge = getFirebaseBridge();
+    if (!bridge || typeof bridge.subscribeUsers !== "function") return;
+    if (typeof state.usersUnsubscribe === "function") return;
+
+    state.usersUnsubscribe = bridge.subscribeUsers(
+      (users) => {
+        state.firebaseUsers = Array.isArray(users) ? users : [];
+        if (isAdminAuthed()) renderCurrentView();
+      },
+      (error) => {
+        console.error("Realtime users sync failed:", error);
+        if (!state.usersSyncErrorShown) {
+          state.usersSyncErrorShown = true;
+          toast("Realtime users sync is unavailable right now.", "error");
+        }
+      },
+    );
+  }
+
+  function getCustomersForView() {
+    if (state.firebaseUsers.length) {
+      return state.firebaseUsers.map((user) => ({
+        id: user.id || user.uid || "",
+        uid: user.uid || "",
+        name: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        provider: user.provider || "google",
+        joinedAt: user.createdAt || "",
+      }));
+    }
+    return getCustomers();
+  }
+
   function getBanners() {
     return getJSON(KEYS.banners, []);
   }
@@ -121,6 +167,7 @@
     if (authed) {
       authScreen?.classList.add("hidden");
       appScreen?.classList.remove("hidden");
+      startUsersRealtimeSync();
       renderCurrentView();
       return;
     }
@@ -135,6 +182,7 @@
         authScreen?.classList.add("hidden");
         appScreen?.classList.remove("hidden");
         toast("Welcome admin", "success");
+        startUsersRealtimeSync();
         renderCurrentView();
       } else {
         toast("Incorrect password", "error");
@@ -234,7 +282,7 @@
     if (!adminContent) return;
     const products = getProducts();
     const orders = getOrders();
-    const customers = getCustomers();
+    const customers = getCustomersForView();
     const revenue = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
 
     adminContent.innerHTML = `
@@ -426,8 +474,8 @@
         </select>
       </label>
       <div class="two">
-        <label>Price ₹<input required type="number" name="price" value="${model.price}" /></label>
-        <label>Original Price ₹<input type="number" name="originalPrice" value="${model.originalPrice}" /></label>
+        <label>Price &#8377;<input required type="number" name="price" value="${model.price}" /></label>
+        <label>Original Price &#8377;<input type="number" name="originalPrice" value="${model.originalPrice}" /></label>
       </div>
       <label>Stock Quantity<input required type="number" name="stock" value="${model.stock}" /></label>
       <label>Description<textarea name="description">${escapeHTML(model.description)}</textarea></label>
@@ -537,11 +585,12 @@
                         <strong>#${escapeHTML(order.id)}</strong>
                         <span class="chip ${statusClass(order.status)}">${escapeHTML(order.status || "New")}</span>
                       </div>
-                      <p>${new Date(order.createdAt).toLocaleDateString("en-IN")} • ${new Date(order.createdAt).toLocaleTimeString("en-IN")}</p>
-                      <p>${escapeHTML(order.customer?.name || "Unknown")} • ${escapeHTML(order.customer?.phone || "-")}</p>
+                      <p>${new Date(order.createdAt).toLocaleDateString("en-IN")} &bull; ${new Date(order.createdAt).toLocaleTimeString("en-IN")}</p>
+                      <p>${escapeHTML(order.customer?.name || "Unknown")} &bull; ${escapeHTML(order.customer?.phone || "-")}</p>
                       <p>${escapeHTML(order.customer?.email || "-")}</p>
+                      <p>UID: ${escapeHTML(order.customer?.uid || "-")} &bull; Login: ${escapeHTML(order.customer?.provider || "guest")}</p>
                       <p>${escapeHTML(order.customer?.address || "-")}</p>
-                      <p class="top-gap-sm">${order.items.slice(0, 3).map((item) => `${escapeHTML(item.name)} × ${item.qty}`).join(", ")}</p>
+                      <p class="top-gap-sm">${order.items.slice(0, 3).map((item) => `${escapeHTML(item.name)} &times; ${item.qty}`).join(", ")}</p>
                       <div class="order-foot">
                         <strong>${money(order.total || 0)}</strong>
                         <a class="chip" href="https://wa.me/${escapeHTML(order.customer?.phone || "")}" target="_blank" rel="noopener">WhatsApp</a>
@@ -596,10 +645,14 @@
 
   function renderCustomersView() {
     if (!adminContent) return;
-    const customers = getCustomers();
+    const customers = getCustomersForView();
     const orders = getOrders();
     const byCustomer = customers.map((customer) => {
-      const customerOrders = orders.filter((order) => order.customer?.email === customer.email || order.customer?.phone === customer.phone);
+      const customerOrders = orders.filter((order) => {
+        const orderCustomer = order.customer || {};
+        if (customer.uid && orderCustomer.uid) return orderCustomer.uid === customer.uid;
+        return orderCustomer.email === customer.email || orderCustomer.phone === customer.phone;
+      });
       const spent = customerOrders.reduce((sum, order) => sum + Number(order.total || 0), 0);
       return { ...customer, orders: customerOrders.length, spent };
     });
@@ -609,7 +662,7 @@
         <h3>Customers</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Orders</th><th>Spent</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>UID</th><th>Login</th><th>Joined</th><th>Orders</th><th>Spent</th></tr></thead>
             <tbody>
               ${
                 byCustomer.length
@@ -619,7 +672,8 @@
                           <tr>
                             <td>${escapeHTML(customer.name || "-")}</td>
                             <td>${escapeHTML(customer.email || "-")}</td>
-                            <td>${escapeHTML(customer.phone || "-")}</td>
+                            <td>${escapeHTML(customer.uid || "-")}</td>
+                            <td>${escapeHTML(customer.provider || customer.authProvider || "local")}</td>
                             <td>${new Date(customer.joinedAt || Date.now()).toLocaleDateString("en-IN")}</td>
                             <td>${customer.orders}</td>
                             <td>${money(customer.spent)}</td>
@@ -627,7 +681,7 @@
                         `,
                       )
                       .join("")
-                  : '<tr><td colspan="6">No customers yet.</td></tr>'
+                  : '<tr><td colspan="7">No customers yet.</td></tr>'
               }
             </tbody>
           </table>

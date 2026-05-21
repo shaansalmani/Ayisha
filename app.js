@@ -316,7 +316,7 @@
   }
 
   function money(value) {
-    return `₹${Math.round(value).toLocaleString("en-IN")}`;
+    return `\u20B9${Math.round(value).toLocaleString("en-IN")}`;
   }
 
   function uid(prefix) {
@@ -379,6 +379,136 @@
 
   function setCurrentUser(user) {
     setJSON(KEYS.currentUser, user);
+  }
+
+  function getFirebaseBridge() {
+    return window.AppFirebase || null;
+  }
+
+  function normalizeAuthProvider(user) {
+    const providerId = user?.providerData?.[0]?.providerId || "";
+    if (providerId === "google.com") return "google";
+    if (!providerId) return "unknown";
+    return providerId.replace(".com", "");
+  }
+
+  function upsertLocalCustomer(user) {
+    if (!user) return;
+    const customers = getCustomers();
+    const email = String(user.email || "")
+      .trim()
+      .toLowerCase();
+    const index = customers.findIndex((customer) => {
+      const customerEmail = String(customer.email || "")
+        .trim()
+        .toLowerCase();
+      return (user.uid && customer.uid === user.uid) || (email && customerEmail === email);
+    });
+
+    const base = index > -1 ? customers[index] : {};
+    const merged = {
+      ...base,
+      id: base.id || user.id || uid("cus_"),
+      uid: user.uid || base.uid || "",
+      name: user.name || base.name || "Customer",
+      email: user.email || base.email || "",
+      phone: user.phone || base.phone || "",
+      address: user.address || base.address || "",
+      profilePhoto: user.photo || base.profilePhoto || "",
+      provider: user.provider || base.provider || "google",
+      authProvider: user.authProvider || base.authProvider || "google",
+      joinedAt: base.joinedAt || user.joinedAt || new Date().toISOString(),
+    };
+
+    if (index > -1) {
+      customers[index] = merged;
+    } else {
+      customers.unshift(merged);
+    }
+    setJSON(KEYS.customers, customers);
+  }
+
+  function syncFirebaseUserToLocal(firebaseUser) {
+    if (!firebaseUser) return null;
+
+    const existing = getCurrentUser();
+    const provider = normalizeAuthProvider(firebaseUser);
+    const nameFromEmail = (firebaseUser.email || "user").split("@")[0];
+    const localUser = {
+      id: existing?.id || uid("cus_"),
+      uid: firebaseUser.uid,
+      name: firebaseUser.displayName || existing?.name || nameFromEmail,
+      email: firebaseUser.email || existing?.email || "",
+      phone: existing?.phone || firebaseUser.phoneNumber || "",
+      address: existing?.address || "",
+      skinType: existing?.skinType || "Normal",
+      joinedAt: existing?.joinedAt || new Date().toISOString(),
+      photo: firebaseUser.photoURL || existing?.photo || "",
+      profilePhoto: firebaseUser.photoURL || existing?.profilePhoto || "",
+      provider,
+      authProvider: provider,
+    };
+
+    setCurrentUser(localUser);
+    upsertLocalCustomer(localUser);
+    return localUser;
+  }
+
+  function clearFirebaseSessionUser() {
+    const existing = getCurrentUser();
+    if (!existing) return false;
+    const provider = existing.authProvider || existing.provider || "";
+    if (!provider || provider === "guest") return false;
+    localStorage.removeItem(KEYS.currentUser);
+    return true;
+  }
+
+  function initFirebaseAuthBridge() {
+    const bridge = getFirebaseBridge();
+    if (!bridge || typeof bridge.onAuthStateChanged !== "function") return;
+    if (window.__lumiereAuthBridgeBound) return;
+    window.__lumiereAuthBridgeBound = true;
+
+    const bootUser = typeof bridge.getCurrentUser === "function" ? bridge.getCurrentUser() : null;
+    if (bootUser) {
+      syncFirebaseUserToLocal(bootUser);
+    }
+
+    bridge.onAuthStateChanged(async (firebaseUser) => {
+      const previousUser = getCurrentUser();
+
+      if (!firebaseUser) {
+        const cleared = clearFirebaseSessionUser();
+        if (cleared && PAGE === "account") {
+          window.location.href = "auth.html";
+        } else if (cleared && PAGE !== "auth") {
+          window.location.reload();
+        }
+        return;
+      }
+
+      const syncedUser = syncFirebaseUserToLocal(firebaseUser);
+
+      try {
+        if (typeof bridge.upsertUserProfile === "function") {
+          await bridge.upsertUserProfile(firebaseUser);
+        }
+      } catch (error) {
+        console.error("Failed to sync user profile to Firestore:", error);
+      }
+
+      if (PAGE === "auth") {
+        sessionStorage.setItem("welcomeToast", `Welcome, ${syncedUser?.name || "there"}!`);
+        window.location.href = "index.html";
+        return;
+      }
+
+      const previousUid = previousUser?.uid || "";
+      const currentUid = syncedUser?.uid || "";
+      if (currentUid && previousUid !== currentUid && PAGE !== "account") {
+        window.location.reload();
+      }
+    });
   }
 
   function initStorage() {
@@ -669,10 +799,20 @@
     });
 
     const logoutBtn = document.getElementById("logoutBtn");
-    logoutBtn?.addEventListener("click", () => {
-      localStorage.removeItem(KEYS.currentUser);
-      toast("Logged out successfully", "success");
-      setTimeout(() => window.location.reload(), 500);
+    logoutBtn?.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      const bridge = getFirebaseBridge();
+      try {
+        if (bridge && typeof bridge.signOut === "function") {
+          await bridge.signOut();
+        }
+      } catch (error) {
+        console.error("Logout failed:", error);
+      } finally {
+        localStorage.removeItem(KEYS.currentUser);
+        toast("Logged out successfully", "success");
+        setTimeout(() => window.location.reload(), 500);
+      }
     });
 
     initSearchOverlay();
@@ -1842,6 +1982,8 @@
         phone: customer.phone,
         email: customer.email,
         address: customer.address,
+        uid: customer.uid || "",
+        provider: customer.provider || customer.authProvider || "guest",
       },
       items: items.map((item) => ({
         productId: item.productId,
@@ -1919,91 +2061,9 @@
   }
 
   function renderAuth() {
-    const loginForm = document.getElementById("loginForm");
-    const signupForm = document.getElementById("signupForm");
-    const tabButtons = document.querySelectorAll("[data-auth-tab]");
-    const skinWrap = document.getElementById("signupSkinType");
-    let selectedSkin = "Normal";
-
-    if (skinWrap) {
-      skinWrap.innerHTML = SKIN_TYPES.map((skin) => `<button type="button" class="pill ${skin === "Normal" ? "active" : ""}" data-signup-skin="${skin}">${skin}</button>`).join("");
-      skinWrap.addEventListener("click", (event) => {
-        const target = event.target;
-        if (!(target instanceof HTMLElement) || !target.matches("[data-signup-skin]")) return;
-        selectedSkin = target.getAttribute("data-signup-skin") || "Normal";
-        skinWrap.querySelectorAll("[data-signup-skin]").forEach((pill) => pill.classList.remove("active"));
-        target.classList.add("active");
-      });
+    if (window.LumiereLogin && typeof window.LumiereLogin.initAuthPage === "function") {
+      window.LumiereLogin.initAuthPage();
     }
-
-    tabButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        tabButtons.forEach((item) => item.classList.remove("active"));
-        button.classList.add("active");
-        const tab = button.getAttribute("data-auth-tab");
-        loginForm?.classList.toggle("hidden-form", tab !== "login");
-        signupForm?.classList.toggle("hidden-form", tab !== "signup");
-      });
-    });
-
-    loginForm?.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const email = document.getElementById("loginEmail");
-      const password = document.getElementById("loginPassword");
-      if (!(email instanceof HTMLInputElement) || !(password instanceof HTMLInputElement)) return;
-      const user = getCustomers().find((customer) => customer.email.toLowerCase() === email.value.toLowerCase() && customer.password === password.value);
-      if (!user) {
-        toast("Invalid email or password", "error");
-        return;
-      }
-      setCurrentUser(user);
-      sessionStorage.setItem("welcomeToast", `Welcome, ${user.name}!`);
-      window.location.href = "index.html";
-    });
-
-    signupForm?.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const name = document.getElementById("signupName");
-      const email = document.getElementById("signupEmail");
-      const phone = document.getElementById("signupPhone");
-      const password = document.getElementById("signupPassword");
-      const confirm = document.getElementById("signupConfirmPassword");
-      const address = document.getElementById("signupAddress");
-      if (
-        !(name instanceof HTMLInputElement) ||
-        !(email instanceof HTMLInputElement) ||
-        !(phone instanceof HTMLInputElement) ||
-        !(password instanceof HTMLInputElement) ||
-        !(confirm instanceof HTMLInputElement) ||
-        !(address instanceof HTMLTextAreaElement)
-      )
-        return;
-
-      if (password.value !== confirm.value) {
-        toast("Passwords do not match", "error");
-        return;
-      }
-      const customers = getCustomers();
-      if (customers.some((customer) => customer.email.toLowerCase() === email.value.toLowerCase())) {
-        toast("Email already registered", "error");
-        return;
-      }
-      const customer = {
-        id: uid("cus_"),
-        name: name.value.trim(),
-        email: email.value.trim(),
-        phone: phone.value.trim(),
-        password: password.value,
-        address: address.value.trim(),
-        skinType: selectedSkin,
-        joinedAt: new Date().toISOString(),
-      };
-      customers.push(customer);
-      setJSON(KEYS.customers, customers);
-      setCurrentUser(customer);
-      sessionStorage.setItem("welcomeToast", `Welcome, ${customer.name}!`);
-      window.location.href = "index.html";
-    });
   }
 
   function renderAbout() {
@@ -2167,7 +2227,11 @@
           toast("Profile updated", "success");
         });
       } else if (tabState.current === "orders") {
-        const orders = getOrders().filter((order) => order.customer.email === freshUser.email || order.customer.phone === freshUser.phone);
+        const orders = getOrders().filter((order) => {
+          const orderCustomer = order.customer || {};
+          if (freshUser.uid && orderCustomer.uid) return orderCustomer.uid === freshUser.uid;
+          return orderCustomer.email === freshUser.email || orderCustomer.phone === freshUser.phone;
+        });
         content.innerHTML = `
           <h2 class="product-title">My Orders</h2>
           ${
@@ -2212,26 +2276,8 @@
       } else {
         content.innerHTML = `
           <h2 class="product-title">Change Password</h2>
-          <form id="passwordForm" class="form-grid">
-            <div class="field"><input id="oldPass" type="password" placeholder=" " required /><label>Current Password</label></div>
-            <div class="field"><input id="newPass" type="password" placeholder=" " required /><label>New Password</label></div>
-            <button class="btn btn-primary shimmer magnetic">Update Password</button>
-          </form>
+          <p class="form-note">Sign in is managed with Google. Please update password in your Google Account settings.</p>
         `;
-        document.getElementById("passwordForm")?.addEventListener("submit", (event) => {
-          event.preventDefault();
-          const oldPass = (document.getElementById("oldPass") || {}).value || "";
-          const newPass = (document.getElementById("newPass") || {}).value || "";
-          if (oldPass !== freshUser.password) {
-            toast("Current password is incorrect", "error");
-            return;
-          }
-          const updatedCustomers = customers.map((customer) => (customer.id === freshUser.id ? { ...customer, password: newPass } : customer));
-          const updatedUser = { ...freshUser, password: newPass };
-          setJSON(KEYS.customers, updatedCustomers);
-          setCurrentUser(updatedUser);
-          toast("Password changed", "success");
-        });
       }
       initMagneticButtons();
     };
@@ -2269,6 +2315,7 @@
 
   function startPage() {
     initStorage();
+    initFirebaseAuthBridge();
     createChrome();
     applySiteSettings();
     initBaseEvents();
